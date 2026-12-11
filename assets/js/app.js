@@ -862,6 +862,7 @@
      Передать материал
      ============================================================ */
   var STORE_KEY = 'bti-archive-contrib-v1';
+  var FORM_ENDPOINT = 'https://formsubmit.co/ajax/tolmacevmaksim323@gmail.com';
   var memSubs = [];
 
   function loadSubs() {
@@ -944,8 +945,8 @@
     app.innerHTML = pageHead({
       kicker: 'Передать материал',
       title: 'Пополнить архив',
-      lead: 'Фотография, воспоминание, документ или уточнение к карточке. Форма готовит письмо автору проекта: проверьте текст и отправьте одним нажатием — почтовая программа откроется с готовым письмом на tolmacevmaksim323@gmail.com.',
-      meta: '<span class="badge badge--plain">письмо автору проекта</span><span class="badge badge--plain">проверка 2–3 дня</span>'
+      lead: 'Фотография, воспоминание, документ или уточнение к карточке. Заполните форму и отправьте — заявка и файлы придут на почту проекта.',
+      meta: '<span class="badge badge--plain">отправка с сайта</span><span class="badge badge--plain">проверка 2–3 дня</span>'
     }) +
       '<section class="section section--tight"><div class="wrap">' +
         '<div class="form-layout">' +
@@ -959,15 +960,26 @@
                 field({ id: 'f-year', name: 'year', label: 'Год события или снимка', control: '<input id="f-year" type="number" name="year" min="1959" max="2029" inputmode="numeric" placeholder="1974">' }) +
                 field({ id: 'f-title', name: 'title', label: 'Название материала', req: true, full: true, control: '<input id="f-title" type="text" name="title" placeholder="Например: «Турслёт 1980-х, команда ФТФ»">' }) +
                 field({ id: 'f-story', name: 'story', label: 'Что вы передаёте', req: true, full: true, hint: 'Опишите событие, людей на фото, дату и место — так материал быстрее пройдёт сверку.', control: '<textarea id="f-story" name="story" placeholder="Воспоминание, описание фотографии или документа…"></textarea>' }) +
-                field({ id: 'f-source', name: 'source', label: 'Ссылка на файл или источник', full: true, hint: 'Облако, фотоальбом, сообщение в соцсети или адрес страницы. Файл можно передать на сверке.', control: '<input id="f-source" type="text" name="source" placeholder="https://…" spellcheck="false">' }) +
+                field({ id: 'f-source', name: 'source', label: 'Ссылка на файл или источник', full: true, hint: 'Облако, фотоальбом, сообщение в соцсети или адрес страницы.', control: '<input id="f-source" type="text" name="source" placeholder="https://…" spellcheck="false">' }) +
+                '<div class="field field--full">' +
+                  '<label for="f-files">Файлы: фотографии, сканы, документы</label>' +
+                  '<label class="dropzone" id="dropZone" for="f-files">' +
+                    '<input id="f-files" type="file" name="attachment" multiple accept="image/*,.pdf,.doc,.docx,.zip,.txt" hidden>' +
+                    '<span class="dz-icon" aria-hidden="true">＋</span>' +
+                    '<span class="dz-text"><b>Перетащите файлы сюда</b> или нажмите, чтобы выбрать</span>' +
+                    '<span class="hint">До 5 файлов, суммарно не больше 10 МБ.</span>' +
+                  '</label>' +
+                  '<div class="file-list" id="fileList"></div>' +
+                  '<p class="error" data-error="files"></p>' +
+                '</div>' +
                 '<div class="field field--full">' +
                   '<label class="check"><input type="checkbox" id="f-consent" name="consent"> <span>Согласен на публикацию материала с указанием моего имени как источника</span></label>' +
                   '<p class="error" data-error="consent"></p>' +
                 '</div>' +
               '</div>' +
               '<div class="form-foot">' +
-                '<button class="btn btn-accent" type="submit">Подготовить письмо</button>' +
-                '<span class="note">Заявка сохранится в браузере, письмо уйдёт с вашего адреса. Файл можно приложить к письму вручную.</span>' +
+                '<button class="btn btn-accent" type="submit">Отправить заявку</button>' +
+                '<span class="note">До 5 файлов, суммарно 10 МБ. Первая отправка потребует подтверждения формы по письму.</span>' +
               '</div>' +
             '</form>' +
           '</div>' +
@@ -1024,6 +1036,56 @@
       el.addEventListener(evt, function () { setError(name, ''); });
     });
 
+    /* --- файлы --- */
+    var fileInput = document.getElementById('f-files');
+    var dropZone = document.getElementById('dropZone');
+    var filesHost = document.getElementById('fileList');
+    var selected = [];
+    var MAX_FILES = 5;
+    var MAX_BYTES = 10 * 1024 * 1024;
+
+    function humanSize(bytes) {
+      return bytes >= 1024 * 1024 ? (bytes / 1024 / 1024).toFixed(1) + ' МБ' : Math.max(1, Math.round(bytes / 1024)) + ' КБ';
+    }
+    function renderFiles() {
+      if (!filesHost) return;
+      filesHost.innerHTML = selected.map(function (f, i) {
+        return '<div class="file-item"><span class="file-name">' + esc(f.name) + '</span>' +
+          '<span class="file-size">' + humanSize(f.size) + '</span>' +
+          '<button class="file-remove" type="button" data-index="' + i + '" aria-label="Убрать файл">×</button></div>';
+      }).join('');
+    }
+    function addFiles(list) {
+      var error = '';
+      Array.prototype.forEach.call(list || [], function (f) {
+        if (selected.length >= MAX_FILES) { error = 'Не больше ' + MAX_FILES + ' файлов.'; return; }
+        var total = selected.reduce(function (n, x) { return n + x.size; }, 0);
+        if (total + f.size > MAX_BYTES) { error = 'Больше 10 МБ — приложите ссылку на облако в поле выше.'; return; }
+        selected.push(f);
+      });
+      renderFiles();
+      setError('files', error);
+    }
+    if (fileInput) fileInput.addEventListener('change', function () { addFiles(fileInput.files); fileInput.value = ''; });
+    if (dropZone) {
+      ['dragenter', 'dragover'].forEach(function (evt) {
+        dropZone.addEventListener(evt, function (e) { e.preventDefault(); dropZone.classList.add('is-drag'); });
+      });
+      ['dragleave', 'drop'].forEach(function (evt) {
+        dropZone.addEventListener(evt, function (e) { e.preventDefault(); dropZone.classList.remove('is-drag'); });
+      });
+      dropZone.addEventListener('drop', function (e) {
+        if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+      });
+    }
+    if (filesHost) filesHost.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-index]');
+      if (!btn) return;
+      selected.splice(Number(btn.getAttribute('data-index')), 1);
+      renderFiles();
+      setError('files', '');
+    });
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = fields.name.el.value.trim();
@@ -1047,6 +1109,7 @@
       var subs = loadSubs();
       var ticket = 'БТИ-' + D.site.year + '-' + String(subs.length + 1).padStart(4, '0');
       var fundId = document.getElementById('f-fund').value;
+      var files = selected.slice();
       var entry = {
         ticket: ticket,
         date: new Date().toLocaleDateString('ru-RU'),
@@ -1057,7 +1120,8 @@
         fundId: fundId,
         fundLabel: fundId && funds[fundId] ? funds[fundId].code : 'фонд не выбран',
         year: document.getElementById('f-year').value || '',
-        source: document.getElementById('f-source').value || ''
+        source: document.getElementById('f-source').value || '',
+        files: files.map(function (f) { return f.name; })
       };
       subs.push(entry);
       saveSubs(subs);
@@ -1065,37 +1129,77 @@
       var sideMine = document.querySelector('.rec-side .card-panel:last-child');
       if (sideMine && sideMine.textContent.indexOf('Ваши заявки') >= 0) sideMine.outerHTML = '<div class="card-panel"><h3>Ваши заявки <span class="mono-label">' + subs.length + '</span></h3>' + mineList(subs) + '</div>';
 
-      host.innerHTML = '<div class="form-card"><div class="form-success" role="status">' +
-        '<h2>Заявка готова</h2>' +
-        '<p>Спасибо, ' + esc(name) + '! Заявка сохранена в браузере, а письмо уже заполнено — проверьте текст и отправьте его в институт.</p>' +
-        '<span class="ticket">' + esc(ticket) + '</span>' +
-        '<div class="form-foot">' +
-          '<a class="btn btn-accent" id="sendMail" href="' + esc(mailtoHref(entry)) + '">Отправить письмо</a>' +
-          '<button class="btn btn-ghost" type="button" id="copyMail">Скопировать текст</button>' +
-          '<button class="btn btn-ghost" type="button" id="downloadMail">Скачать .txt</button>' +
-        '</div>' +
-        '<p class="note">Если почтовая программа не открылась — скопируйте текст и отправьте на <a href="mailto:' + esc(D.site.email) + '">' + esc(D.site.email) + '</a>. Номер заявки сохраните для переписки.</p>' +
-        '<div class="form-foot">' +
-          '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="' + esc(githubIssueHref(entry)) + '">Отправить через GitHub</a>' +
-          '<button class="btn btn-ghost btn-sm" type="button" id="againBtn">Передать ещё материал</button>' +
-          '<a class="btn btn-ghost btn-sm" href="#/archive">Открыть каталог</a>' +
-        '</div>' +
-        mineList(subs) +
-      '</div></div>';
-
-      var copyBtn = document.getElementById('copyMail');
-      if (copyBtn) copyBtn.addEventListener('click', function () {
-        copyText(submissionText(entry), function (ok) {
-          copyBtn.textContent = ok ? 'Текст скопирован' : 'Не удалось скопировать';
-          setTimeout(function () { copyBtn.textContent = 'Скопировать текст'; }, 1800);
+      function bindResult() {
+        var copyBtn = document.getElementById('copyMail');
+        if (copyBtn) copyBtn.addEventListener('click', function () {
+          copyText(submissionText(entry), function (ok) {
+            copyBtn.textContent = ok ? 'Текст скопирован' : 'Не удалось скопировать';
+            setTimeout(function () { copyBtn.textContent = 'Скопировать текст'; }, 1800);
+          });
         });
+        var downloadBtn = document.getElementById('downloadMail');
+        if (downloadBtn) downloadBtn.addEventListener('click', function () {
+          downloadText(submissionText(entry), 'zayavka-' + entry.ticket + '.txt');
+        });
+        var again = document.getElementById('againBtn');
+        if (again) again.addEventListener('click', function () { renderContribute(); });
+      }
+      function showResult(heading, text, extra) {
+        host.innerHTML = '<div class="form-card"><div class="form-success" role="status">' +
+          '<h2>' + esc(heading) + '</h2>' +
+          '<p>' + text + '</p>' +
+          '<span class="ticket">' + esc(entry.ticket) + '</span>' +
+          (extra ? '<p class="note">' + extra + '</p>' : '') +
+          '<div class="form-foot">' +
+            '<a class="btn btn-accent" href="' + esc(mailtoHref(entry)) + '">Написать на почту</a>' +
+            '<button class="btn btn-ghost" type="button" id="copyMail">Скопировать текст</button>' +
+            '<button class="btn btn-ghost" type="button" id="downloadMail">Скачать .txt</button>' +
+          '</div>' +
+          '<div class="form-foot">' +
+            '<button class="btn btn-ghost btn-sm" type="button" id="againBtn">Передать ещё материал</button>' +
+            '<a class="btn btn-ghost btn-sm" href="#/archive">Открыть каталог</a>' +
+          '</div>' +
+          mineList(subs) +
+        '</div></div>';
+        bindResult();
+      }
+
+      var filesLabel = files.length ? ' вместе с файлами (' + files.length + ' шт.)' : '';
+      var canSend = typeof fetch === 'function' && typeof FormData === 'function';
+      if (!canSend) {
+        showResult('Заявка сохранена', 'Спасибо, ' + esc(name) + '! Копия сохранена в браузере. Отправьте текст на почту проекта.', 'Автоматическая отправка недоступна в этом браузере.');
+        return;
+      }
+
+      var fd = new FormData();
+      ['name', 'contact', 'fundLabel', 'year', 'title', 'story', 'source', 'ticket'].forEach(function (k) {
+        fd.append(k, entry[k] || '');
       });
-      var downloadBtn = document.getElementById('downloadMail');
-      if (downloadBtn) downloadBtn.addEventListener('click', function () {
-        downloadText(submissionText(entry), 'zayavka-' + ticket + '.txt');
-      });
-      var again = document.getElementById('againBtn');
-      if (again) again.addEventListener('click', function () { renderContribute(); });
+      fd.append('_subject', 'Материал для архива БТИ: ' + entry.title);
+      fd.append('_replyto', entry.contact);
+      fd.append('_template', 'table');
+      fd.append('_captcha', 'false');
+      files.forEach(function (f) { fd.append('attachment', f, f.name); });
+
+      var submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Отправляем…'; }
+
+      fetch(FORM_ENDPOINT, { method: 'POST', body: fd, headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (data) {
+          var ok = String(data.success) === 'true';
+          var msg = String(data.message || '');
+          if (ok) {
+            showResult('Заявка отправлена', 'Спасибо, ' + esc(name) + '! Материал «' + esc(title) + '» ушёл на почту проекта' + filesLabel + '.', 'Ответим по указанному контакту. Номер заявки сохраните для переписки.');
+          } else if (/activation/i.test(msg)) {
+            showResult('Подтвердите форму', 'Письмо активации отправлено на ' + esc(D.site.email) + '. Нажмите в нём ссылку и отправьте заявку ещё раз — текст и файлы снова выбирать не нужно.', 'Это одноразовая проверка адреса: дальше форма работает без подтверждений.');
+          } else {
+            showResult('Заявка сохранена', 'Автоматическая отправка не удалась, но текст сохранён. Отправьте его на почту проекта.', msg ? 'Ответ сервера: ' + esc(msg.slice(0, 160)) : '');
+          }
+        })
+        .catch(function () {
+          showResult('Заявка сохранена', 'Сеть недоступна — отправьте заявку на почту проекта.', 'Кнопки ниже помогут скопировать текст или отправить письмо.');
+        });
     });
   }
 
