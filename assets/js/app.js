@@ -1180,6 +1180,7 @@
       fd.append('_template', 'table');
       fd.append('_captcha', 'false');
       files.forEach(function (f) { fd.append('attachment', f, f.name); });
+      fd.append('attachment', new Blob([submissionText(entry)], { type: 'text/plain;charset=utf-8' }), 'zayavka-' + entry.ticket + '.txt');
 
       var submitBtn = form.querySelector('button[type="submit"]');
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Отправляем…'; }
