@@ -521,6 +521,7 @@ kbd {
 .numbers div { background: var(--card); padding: 26px 22px; text-align: center; }
 .numbers b { display: block; font-family: var(--serif); font-size: clamp(30px, 4vw, 46px); color: var(--accent); line-height: 1; }
 .numbers span { display: block; font-size: 13px; color: var(--muted); margin-top: 10px; }
+.numbers + .roles { margin-top: 18px; }
 
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: step; }
 .step { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: 22px 20px; position: relative; }
@@ -580,6 +581,7 @@ kbd {
 .form-success h2 { font-size: 24px; margin-bottom: 10px; color: var(--ok); }
 .form-success p { font-size: 14.5px; color: var(--ink-2); }
 .form-success .ticket { font-family: var(--mono); font-size: 13px; background: var(--card); border: 1px dashed var(--rule-2); padding: 10px 14px; display: inline-block; margin: 8px 0 14px; }
+.form-success .note { font-size: 12.5px; color: var(--muted); }
 .mine-list { margin-top: 18px; display: grid; gap: 8px; }
 .mine-item { font-size: 12.5px; color: var(--muted); border-left: 2px solid var(--gold); padding: 4px 0 4px 10px; }
 
