@@ -279,7 +279,7 @@
           '<div>' +
             '<p class="kicker kicker--light">Цифровой архив · ' + esc(D.site.orgShort) + '</p>' +
             '<h1>История института <em>в подлинниках</em></h1>' +
-            '<p class="hero-lead">Хроника с 1959 года, биографии людей, история корпусов и студенческих традиций — с датами, подписями и указанием источника. Каждый материал можно проверить и дополнить.</p>' +
+            '<p class="hero-lead">Хроника с 1959 года, биографии людей, история корпусов и студенческих традиций — с датами, подписями и указанием источника. Два факультета, десять кафедр, пять учебных корпусов: каждый материал можно проверить и дополнить.</p>' +
             '<div class="hero-actions">' +
               '<a class="btn btn-accent btn-lg" href="#/chronicle">Открыть хронику <span class="arrow" aria-hidden="true">→</span></a>' +
               '<a class="btn btn-ghost btn-lg" href="#/contribute">Передать материал</a>' +
@@ -710,6 +710,7 @@
           '<div class="card-panel"><h3>Действия</h3><div class="panel-actions">' +
             '<button class="btn btn-ghost btn-sm" type="button" id="printRec">Печать карточки</button>' +
             '<button class="btn btn-ghost btn-sm" type="button" id="copyRec">Скопировать ссылку</button>' +
+            '<button class="btn btn-ghost btn-sm" type="button" id="shareRec">Поделиться</button>' +
             '<a class="btn btn-accent btn-sm" href="#/contribute">Уточнить материал</a>' +
           '</div></div>' +
           (related.length ? '<div class="card-panel"><h3>Связанные материалы</h3><div class="related-list">' + related.map(function (r) {
@@ -722,20 +723,31 @@
     if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
     var copyBtn = document.getElementById('copyRec');
     if (copyBtn) copyBtn.addEventListener('click', function () { copyLink(copyBtn); });
+    var shareBtn = document.getElementById('shareRec');
+    if (shareBtn) shareBtn.addEventListener('click', function () {
+      if (navigator.share) {
+        navigator.share({ title: rec.title, text: rec.subtitle, url: location.href }).catch(function () {});
+      } else {
+        copyLink(shareBtn);
+      }
+    });
+  }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { legacyCopy(text, done); });
+    } else {
+      legacyCopy(text, done);
+    }
   }
 
   function copyLink(btn) {
-    var url = location.href;
     function done(ok) {
       var old = btn.textContent;
       btn.textContent = ok ? 'Ссылка скопирована' : 'Не удалось скопировать';
       setTimeout(function () { btn.textContent = old; }, 1800);
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { done(true); }, function () { legacyCopy(url, done); });
-    } else {
-      legacyCopy(url, done);
-    }
+    copyText(location.href, done);
   }
   function legacyCopy(text, done) {
     var ta = document.createElement('textarea');
@@ -782,6 +794,27 @@
           '<p>Чтобы к 70-летию Бийского факультета в 2029 году архив был не пустым сайтом, а наполненной базой с сотней материалов и готовой хроникой. <a href="#/contribute">Передайте материал →</a></p></div>' +
           '<div class="audience-tags">' + D.audience.map(function (a) { return '<span>' + esc(a) + '</span>'; }).join('') + '</div>' +
         '</div>' +
+      '</div></section>' +
+
+      '<section class="section section--tight"><div class="wrap">' +
+        sectionHead({ kicker: 'Институт сегодня', title: 'Два факультета, десять кафедр, пять корпусов', lead: 'БТИ — единственный технологический институт Бийска: готовит инженеров для химической, пищевой и оборонной промышленности края. С 2005 года Бийск — наукоград РФ.' }) +
+        '<div class="numbers">' +
+          '<div><b>2</b><span>факультета: инженерный специальный и технологический</span></div>' +
+          '<div><b>10</b><span>кафедр — от химии и биотехнологии до экономики</span></div>' +
+          '<div><b>5</b><span>учебных корпусов, включая режимный на ФНПЦ «Алтай»</span></div>' +
+        '</div>' +
+        '<div class="roles">' + D.faculties.map(function (f) {
+          return '<article class="role-card"><span class="mono-label">' + esc(f.code) + '</span><h3>' + esc(f.title) + '</h3><ul>' + f.points.map(function (p) {
+            return '<li>' + esc(p) + '</li>';
+          }).join('') + '</ul></article>';
+        }).join('') + '</div>' +
+      '</div></section>' +
+
+      '<section class="section section--tight"><div class="wrap">' +
+        sectionHead({ kicker: 'Наука', title: 'Аспирантура, диссертационный совет, лаборатории', lead: 'Студенты работают в лабораториях и на конференциях с первого курса.' }) +
+        '<div class="verify-levels">' + D.science.map(function (s) {
+          return '<article class="level"><span class="lvl">Наука</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p></article>';
+        }).join('') + '</div>' +
       '</div></section>' +
 
       '<section class="section section--tight"><div class="wrap">' +
@@ -853,6 +886,46 @@
     }).join('') + '</div>';
   }
 
+  /* Текст заявки: уходит письмом в институт, копируется или скачивается. */
+  function submissionText(entry) {
+    return [
+      'Заявка ' + entry.ticket,
+      '',
+      'Имя: ' + entry.name,
+      'Контакт: ' + entry.contact,
+      'Фонд: ' + entry.fundLabel,
+      'Год: ' + (entry.year || 'не указан'),
+      'Название: ' + entry.title,
+      'Ссылка или источник: ' + (entry.source || 'не указан'),
+      '',
+      entry.story,
+      '',
+      'Отправлено с сайта «Цифровая память института»: ' + location.href
+    ].join('\r\n');
+  }
+  function mailtoHref(entry) {
+    var email = D.site.email || 'tolmacevmaksim323@gmail.com';
+    return 'mailto:' + encodeURIComponent(email) +
+      '?subject=' + encodeURIComponent('Материал для архива БТИ: ' + entry.title) +
+      '&body=' + encodeURIComponent(submissionText(entry));
+  }
+  function githubIssueHref(entry) {
+    return 'https://github.com/maksonshik/bti-archive/issues/new' +
+      '?title=' + encodeURIComponent('Материал для архива: ' + entry.title) +
+      '&body=' + encodeURIComponent(submissionText(entry));
+  }
+  function downloadText(text, filename) {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
   function field(opts) {
     return '<div class="field' + (opts.full ? ' field--full' : '') + '">' +
       '<label for="' + opts.id + '">' + esc(opts.label) + (opts.req ? ' <span class="req" aria-hidden="true">*</span>' : '') + '</label>' +
@@ -871,8 +944,8 @@
     app.innerHTML = pageHead({
       kicker: 'Передать материал',
       title: 'Пополнить архив',
-      lead: 'Фотография, воспоминание, документ или уточнение к карточке. Мы принимаем материал, проверяем его и публикуем с указанием источника.',
-      meta: '<span class="badge badge--plain">прототип формы</span><span class="badge badge--plain">проверка 2–3 дня</span>'
+      lead: 'Фотография, воспоминание, документ или уточнение к карточке. Форма готовит письмо автору проекта: проверьте текст и отправьте одним нажатием — почтовая программа откроется с готовым письмом на tolmacevmaksim323@gmail.com.',
+      meta: '<span class="badge badge--plain">письмо автору проекта</span><span class="badge badge--plain">проверка 2–3 дня</span>'
     }) +
       '<section class="section section--tight"><div class="wrap">' +
         '<div class="form-layout">' +
@@ -893,8 +966,8 @@
                 '</div>' +
               '</div>' +
               '<div class="form-foot">' +
-                '<button class="btn btn-accent" type="submit">Передать материал</button>' +
-                '<span class="note">Прототип: заявка сохраняется в браузере и не отправляется на сервер.</span>' +
+                '<button class="btn btn-accent" type="submit">Подготовить письмо</button>' +
+                '<span class="note">Заявка сохранится в браузере, письмо уйдёт с вашего адреса. Файл можно приложить к письму вручную.</span>' +
               '</div>' +
             '</form>' +
           '</div>' +
@@ -911,7 +984,7 @@
               '<li>3. Публикуем с подписью и указанием источника.</li>' +
             '</ol></div>' +
             '<div class="card-panel"><h3>Связаться напрямую</h3>' +
-              '<p><a href="mailto:info@bti.secna.ru">info@bti.secna.ru</a><br>' + esc(D.site.address) + '</p>' +
+              '<p><a href="mailto:tolmacevmaksim323@gmail.com">tolmacevmaksim323@gmail.com</a><br>' + esc(D.site.address) + '</p>' +
             '</div>' +
             (subs.length ? '<div class="card-panel"><h3>Ваши заявки <span class="mono-label">' + subs.length + '</span></h3>' + mineList(subs) + '</div>' : '') +
           '</aside>' +
@@ -977,7 +1050,10 @@
       var entry = {
         ticket: ticket,
         date: new Date().toLocaleDateString('ru-RU'),
+        name: name,
+        contact: contact,
         title: title,
+        story: story,
         fundId: fundId,
         fundLabel: fundId && funds[fundId] ? funds[fundId].code : 'фонд не выбран',
         year: document.getElementById('f-year').value || '',
@@ -990,15 +1066,34 @@
       if (sideMine && sideMine.textContent.indexOf('Ваши заявки') >= 0) sideMine.outerHTML = '<div class="card-panel"><h3>Ваши заявки <span class="mono-label">' + subs.length + '</span></h3>' + mineList(subs) + '</div>';
 
       host.innerHTML = '<div class="form-card"><div class="form-success" role="status">' +
-        '<h2>Заявка принята</h2>' +
-        '<p>Спасибо, ' + esc(name) + '! Материал «' + esc(title) + '» зарегистрирован. Мы свяжемся с вами по контакту и уточним датировку, подписи и источник.</p>' +
+        '<h2>Заявка готова</h2>' +
+        '<p>Спасибо, ' + esc(name) + '! Заявка сохранена в браузере, а письмо уже заполнено — проверьте текст и отправьте его в институт.</p>' +
         '<span class="ticket">' + esc(ticket) + '</span>' +
-        '<p>Сохраните номер заявки: по нему можно ссылаться в переписке с музеем института.</p>' +
-        '<div class="form-foot"><button class="btn btn-ghost" type="button" id="againBtn">Передать ещё материал</button>' +
-        '<a class="btn btn-accent" href="#/archive">Открыть каталог</a></div>' +
+        '<div class="form-foot">' +
+          '<a class="btn btn-accent" id="sendMail" href="' + esc(mailtoHref(entry)) + '">Отправить письмо</a>' +
+          '<button class="btn btn-ghost" type="button" id="copyMail">Скопировать текст</button>' +
+          '<button class="btn btn-ghost" type="button" id="downloadMail">Скачать .txt</button>' +
+        '</div>' +
+        '<p class="note">Если почтовая программа не открылась — скопируйте текст и отправьте на <a href="mailto:' + esc(D.site.email) + '">' + esc(D.site.email) + '</a>. Номер заявки сохраните для переписки.</p>' +
+        '<div class="form-foot">' +
+          '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="' + esc(githubIssueHref(entry)) + '">Отправить через GitHub</a>' +
+          '<button class="btn btn-ghost btn-sm" type="button" id="againBtn">Передать ещё материал</button>' +
+          '<a class="btn btn-ghost btn-sm" href="#/archive">Открыть каталог</a>' +
+        '</div>' +
         mineList(subs) +
       '</div></div>';
 
+      var copyBtn = document.getElementById('copyMail');
+      if (copyBtn) copyBtn.addEventListener('click', function () {
+        copyText(submissionText(entry), function (ok) {
+          copyBtn.textContent = ok ? 'Текст скопирован' : 'Не удалось скопировать';
+          setTimeout(function () { copyBtn.textContent = 'Скопировать текст'; }, 1800);
+        });
+      });
+      var downloadBtn = document.getElementById('downloadMail');
+      if (downloadBtn) downloadBtn.addEventListener('click', function () {
+        downloadText(submissionText(entry), 'zayavka-' + ticket + '.txt');
+      });
       var again = document.getElementById('againBtn');
       if (again) again.addEventListener('click', function () { renderContribute(); });
     });
