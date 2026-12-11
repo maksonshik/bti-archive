@@ -573,6 +573,17 @@ kbd {
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(124, 42, 34, .1); }
 .field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: var(--accent); background: rgba(124, 42, 34, .04); }
 .field .error { font-size: 11.5px; color: var(--accent); min-height: 0; }
+.dropzone { display: grid; justify-items: center; gap: 4px; text-align: center; padding: 18px 14px; border: 1px dashed var(--rule-2); border-radius: var(--radius); background: rgba(255, 255, 255, .4); cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.dropzone:hover, .dropzone.is-drag { border-color: var(--accent); background: rgba(124, 42, 34, .04); }
+.dropzone .dz-icon { font-size: 22px; line-height: 1; color: var(--accent); }
+.dropzone .dz-text { font-size: 13px; color: var(--muted); }
+.dropzone .dz-text b { color: var(--ink-2); font-weight: 600; }
+.file-list { display: grid; gap: 6px; }
+.file-list:empty { display: none; }
+.file-item { display: flex; align-items: center; gap: 10px; font-size: 12.5px; border: 1px solid var(--rule); background: var(--card); padding: 7px 10px; border-radius: 2px; }
+.file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-size { font-family: var(--mono); font-size: 10.5px; color: var(--muted-2); }
+.file-remove { border: 0; background: none; color: var(--accent); cursor: pointer; font-size: 18px; line-height: 1; padding: 0 2px; }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: var(--muted); }
 .check input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--accent); flex: 0 0 auto; }
 .form-foot { display: flex; align-items: center; gap: 14px; margin-top: 20px; flex-wrap: wrap; }
