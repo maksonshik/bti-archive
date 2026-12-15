@@ -351,6 +351,25 @@ kbd {
 .person-body .facts-inline { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
 .fact-pill { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); background: var(--paper-2); border: 1px solid var(--rule); padding: 3px 7px; border-radius: 2px; }
 
+/* Преподаватели: компактные карточки-строки, чтобы весь состав читался без прокрутки на километр. */
+.teach-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.teach-card {
+  display: grid; gap: 3px; padding: 12px 14px; background: var(--card);
+  border: 1px solid var(--rule); border-radius: var(--radius);
+  text-decoration: none; color: inherit; transition: border-color .15s ease, background .15s ease;
+}
+.teach-card:hover { border-color: var(--accent); background: var(--paper-2); color: inherit; }
+.teach-name { font-family: var(--serif); font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.teach-role { font-size: 12.5px; color: var(--accent); }
+.teach-code { font-family: var(--mono); font-size: 10.5px; color: var(--muted-2); letter-spacing: .05em; }
+
+@media (max-width: 1080px) { .teach-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .teach-grid { grid-template-columns: 1fr; }
+  /* На телефоне шифр в компактной карточке не нужен: экономим высоту списка. */
+  .teach-code { display: none; }
+}
+
 /* ---------- Корпуса ---------- */
 .building-card {
   display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--rule);
@@ -724,6 +743,8 @@ kbd {
   /* iOS Safari зумит страницу, если шрифт поля меньше 16px: на сенсорных экранах поднимаем. */
   .field input, .field select, .field textarea, .search-inline input { font-size: 16px; }
   .field input:not([type="checkbox"]):not([type="radio"]), .field select { min-height: 48px; }
+  /* Подпись «нет фотографии» на телефоне читается без прищуривания. */
+  .photo-none span { font-size: 10.5px; letter-spacing: .1em; }
   /* Чекбокс согласия — комфортная зона нажатия на телефоне. */
   .check { align-items: flex-start; font-size: 13.5px; }
   .check input { width: 24px; height: 24px; min-height: 0; margin-top: 0; flex: 0 0 24px; }
