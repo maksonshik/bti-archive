@@ -195,7 +195,14 @@ kbd {
 /* ---------- Обложка ---------- */
 .hero { position: relative; overflow: hidden; background: var(--ink); color: var(--paper); border-bottom: 1px solid var(--ink); }
 .hero-bg { position: absolute; inset: 0; z-index: 0; }
-.hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; opacity: .3; filter: grayscale(.55) sepia(.22) contrast(1.05); }
+.hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 42%; opacity: .46; filter: grayscale(.32) sepia(.18) contrast(1.04); }
+/* Подпись к обложке: на главном экране видно сам институт, а не абстрактный город. */
+.hero-photo-cap {
+  position: absolute; right: 18px; bottom: 14px; z-index: 2; margin: 0;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase;
+  color: rgba(247, 242, 231, .72); background: rgba(23, 21, 15, .45);
+  padding: 5px 9px; border-radius: 2px; pointer-events: none;
+}
 .hero-bg::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(105deg, rgba(23, 21, 15, .96) 0%, rgba(23, 21, 15, .88) 42%, rgba(23, 21, 15, .55) 78%, rgba(23, 21, 15, .75) 100%);
@@ -759,6 +766,9 @@ kbd {
 
 @media (max-width: 620px) {
   .wrap { width: min(var(--wrap), 100% - 32px); }
+  /* На телефоне подпись к обложке перекрывает кнопки — убираем. */
+  .hero-photo-cap { display: none; }
+  .hero-bg img { object-position: center 38%; opacity: .42; }
   .hero-stats { grid-template-columns: 1fr; }
   .grid--4, .grid--3, .grid--2 { grid-template-columns: 1fr; }
   .about-grid { grid-template-columns: 1fr; }
