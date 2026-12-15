@@ -270,7 +270,8 @@
     var fresh = D.records.filter(function (r) { return r.status === 'verified'; })
       .sort(function (a, b) { return yearValue(b) - yearValue(a) || b.delo - a.delo; })
       .slice(0, 6);
-    galleryCache = galleryItems.slice(0, 8);
+    /* Олеумный завод в фотохронике главной не показываем: на обложке — сам институт. */
+    galleryCache = galleryItems.filter(function (it) { return !/oleum/i.test(it.src); }).slice(0, 8);
     var years = D.site.founded + '–' + D.site.year;
 
     app.innerHTML =
