@@ -446,21 +446,62 @@
     '</a>';
   }
 
+  /* Компактная карточка преподавателя: без фото, только проверяемые поля. */
+  function teacherCard(r) {
+    return '<a class="teach-card" href="' + recUrl(r) + '">' +
+      '<span class="teach-name">' + esc(r.title) + '</span>' +
+      '<span class="teach-role">' + esc(r.subtitle) + '</span>' +
+      '<span class="teach-code">' + esc(codeShort(r)) + '</span>' +
+    '</a>';
+  }
+
+  function peopleGroup(title, note, list, renderer) {
+    if (!list.length) return '';
+    return '<section class="section section--tight"><div class="wrap">' +
+      '<div class="section-head"><div><h2>' + esc(title) + '</h2>' +
+        (note ? '<p class="mono-label">' + esc(note) + '</p>' : '') +
+      '</div><span class="mono-label">' + list.length + ' ' +
+        pluralWord(list.length, ['человек', 'человека', 'человек']) + '</span></div>' +
+      renderer(list) +
+    '</div></section>';
+  }
+
   function renderPeople() {
-    var people = D.records.filter(function (r) { return r.kind === 'person'; })
+    var people = D.records.filter(function (r) { return r.kind === 'person'; });
+    var byGroup = function (g) { return people.filter(function (r) { return r.group === g; }); };
+    var current = people.filter(function (r) { return r.id === 'pl-director'; });
+    var directors = byGroup('director').sort(function (a, b) { return yearValue(a) - yearValue(b); });
+    var leadership = byGroup('leadership');
+    var veterans = people.filter(function (r) { return !r.group && r.id !== 'pl-director'; })
       .sort(function (a, b) { return a.delo - b.delo; });
+    var teachers = byGroup('teacher').sort(function (a, b) { return a.title.localeCompare(b.title, 'ru'); });
+    var meta = D.peopleMeta || {};
     var verified = people.filter(function (r) { return r.status === 'verified'; }).length;
 
     app.innerHTML = pageHead({
       kicker: 'Фонд Ф.2 · Люди',
       title: 'Люди института',
-      lead: 'Академик Сакович, директора, ветераны и выпускники. Биографии, привязанные к годам и корпусам: через них видно, зачем в Бийске появился вуз.',
+      lead: 'Директора и руководство, академик Сакович, ветераны, выпускники и весь преподавательский состав — ' +
+        (teachers.length ? teachers.length + ' преподавателей' : 'преподаватели') +
+        ' по данным официального сайта института. Каждая карточка с должностью, степенью и источником.',
       meta: '<span class="badge badge--plain">' + people.length + ' ' + pluralWord(people.length, ['персона', 'персоны', 'персон']) + '</span>' +
+        '<span class="badge badge--plain">преподавателей: ' + teachers.length + '</span>' +
         '<span class="badge badge--plain">проверено: ' + verified + '</span>'
     }) +
-      '<section class="section section--tight"><div class="wrap">' +
-        '<div class="grid grid--2">' + people.map(personCard).join('') + '</div>' +
-      '</div></section>';
+      peopleGroup('Руководство института', 'По странице «Руководство» официального сайта, 2026', leadership,
+        function (list) { return '<div class="grid grid--2">' + list.map(personCard).join('') + '</div>'; }) +
+      peopleGroup('Действующий директор', 'Актуальная запись архива', current,
+        function (list) { return '<div class="grid grid--2">' + list.map(personCard).join('') + '</div>'; }) +
+      peopleGroup('Директора и деканы — история', 'По разделу «История Бийского технологического института»', directors,
+        function (list) { return '<div class="grid grid--2">' + list.map(personCard).join('') + '</div>'; }) +
+      peopleGroup('Академик, ветераны, выпускники', 'Биографии и воспоминания', veterans,
+        function (list) { return '<div class="grid grid--2">' + list.map(personCard).join('') + '</div>'; }) +
+      peopleGroup('Преподаватели', 'Педагогический состав по данным сайта института, ' + (meta.updated || '2026'), teachers,
+        function (list) { return '<div class="teach-grid">' + list.map(teacherCard).join('') + '</div>'; }) +
+      '<section class="section section--tight"><div class="wrap"><p class="source-note"><b>Источник</b>' +
+        'Сведения о руководстве и преподавателях перенесены с официального сайта института ' +
+        '(разделы «Руководство», «Педагогический состав», «История»). Если вы нашли неточность — ' +
+        '<a href="#/contribute">передайте уточнение</a>: карточка будет исправлена.</p></div></section>';
   }
 
   /* ============================================================
