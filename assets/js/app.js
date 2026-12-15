@@ -85,8 +85,10 @@
     if (photo) return photoImg(photo, alt, mode);
     return '<div class="photo-none"><b>БТИ</b><span>нет фотографии</span></div>';
   }
+  /* Фотохроника — снимки событий, корпусов и традиций.
+     Портреты людей (и монограммы) в общую галерею не попадают: там свой раздел. */
   function allWithPhoto() {
-    return D.records.filter(function (r) { return !!r.photo; });
+    return D.records.filter(function (r) { return !!r.photo && r.kind !== 'person'; });
   }
 
   /* Галерея: все снимки фондов. Используется и в оверлее просмотра. */
@@ -265,7 +267,6 @@
      Главная
      ============================================================ */
   function renderHome() {
-    var featured = byId['ch-1959-fakultet'] || D.records[0];
     var fresh = D.records.filter(function (r) { return r.status === 'verified'; })
       .sort(function (a, b) { return yearValue(b) - yearValue(a) || b.delo - a.delo; })
       .slice(0, 6);
@@ -291,17 +292,6 @@
               '<div class="hero-stat"><b>' + D.funds.length + '</b><span>фонда архива</span></div>' +
             '</div>' +
           '</div>' +
-          '<article class="hero-card" aria-label="Единица хранения">' +
-            '<div class="hero-card-top"><span>' + esc(codeOf(featured)) + '</span>' + badge(featured.status) + '</div>' +
-            '<div class="hero-card-photo">' + photoBlock(featured.photo, featured.title, 'full') + '</div>' +
-            '<p class="hero-card-cap">' + esc(featured.photoCaption || featured.title) + ', ' + esc(featured.year) + '</p>' +
-            '<dl class="hero-card-meta">' +
-              '<div><dt>Фонд</dt><dd>' + esc(fundOf(featured).code) + '</dd></div>' +
-              '<div><dt>Датировка</dt><dd>' + esc(featured.dateLabel || featured.year) + '</dd></div>' +
-              '<div><dt>Место</dt><dd>' + esc(short(featured.place, 34)) + '</dd></div>' +
-            '</dl>' +
-            '<a class="btn btn-outline btn-sm btn-block" href="' + recUrl(featured) + '">Открыть карточку</a>' +
-          '</article>' +
         '</div>' +
       '</section>' +
 
@@ -447,12 +437,15 @@
     '</a>';
   }
 
-  /* Компактная карточка преподавателя: без фото, только проверяемые поля. */
+  /* Компактная карточка преподавателя: портрет-аватар и проверяемые поля. */
   function teacherCard(r) {
     return '<a class="teach-card" href="' + recUrl(r) + '">' +
-      '<span class="teach-name">' + esc(r.title) + '</span>' +
-      '<span class="teach-role">' + esc(r.subtitle) + '</span>' +
-      '<span class="teach-code">' + esc(codeShort(r)) + '</span>' +
+      '<span class="teach-avatar">' + photoBlock(r.photo, r.title, 'card') + '</span>' +
+      '<span class="teach-text">' +
+        '<span class="teach-name">' + esc(r.title) + '</span>' +
+        '<span class="teach-role">' + esc(r.subtitle) + '</span>' +
+        '<span class="teach-code">' + esc(codeShort(r)) + '</span>' +
+      '</span>' +
     '</a>';
   }
 
