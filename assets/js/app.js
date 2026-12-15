@@ -274,7 +274,8 @@
 
     app.innerHTML =
       '<section class="hero">' +
-        '<div class="hero-bg">' + photoImg('panorama.jpg', 'Панорама Бийска и корпусов института', 'hero') + '</div>' +
+        '<div class="hero-bg">' + photoImg('institute-today.jpg', 'Главный корпус Бийского технологического института на улице Трофимова, 27', 'hero') + '</div>' +
+        '<p class="hero-photo-cap">БТИ АлтГТУ · главный корпус, ул. Трофимова, 27</p>' +
         '<div class="wrap hero-in">' +
           '<div>' +
             '<p class="kicker kicker--light">Цифровой архив · ' + esc(D.site.orgShort) + '</p>' +
