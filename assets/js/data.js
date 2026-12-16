@@ -1933,6 +1933,36 @@ window.BTI = {
         "2026"
       ],
       "added": "2026-12-12"
+    },
+    {
+      "id": "tst-gh-admin",
+      "title": "Проверка GitHub-админки",
+      "subtitle": "",
+      "fund": "F1",
+      "kind": "event",
+      "status": "checking",
+      "dateLabel": "",
+      "decade": "",
+      "place": "Бийск · БТИ АлтГТУ",
+      "op": "1",
+      "delo": "",
+      "photo": "",
+      "body": [
+        "Первая строка проверки"
+      ],
+      "facts": [
+        [
+          "Тип",
+          "автотест"
+        ]
+      ],
+      "related": [],
+      "tags": [
+        "автотест"
+      ],
+      "sourceLabel": "",
+      "sourceUrl": "",
+      "added": "2026-12-16"
     }
   ],
   "faq": [
