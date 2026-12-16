@@ -147,6 +147,11 @@
 
 <script src="assets/js/data.js"></script>
 <script src="assets/js/people.js"></script>
+<!-- Живые данные из админки: раскомментируйте строку и укажите адрес её API, если
+     админка развёрнута отдельно от сайта. Без этой строки сайт берёт data.js/people.js,
+     а на локальном сервере — /api того же домена. -->
+<!-- <script>window.BTI_API = 'https://admin.example.com';</script> -->
+<script src="assets/js/remote.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>
