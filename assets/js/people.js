@@ -1,6 +1,6 @@
 /* Люди БТИ АлтГТУ: руководство, директора, преподаватели.
    Источник: официальный сайт института — «Руководство», «История»,
-   «Педагогический состав» (bti.secna.ru). Файл генерируется: node qa/gen_people.mjs */
+   «Педагогический состав» (bti.secna.ru). Публикуется из админки. */
 (function () {
   'use strict';
   var D = window.BTI;
@@ -5461,6 +5461,6 @@
     teachers: people.filter(function (p) { return p.group === 'teacher'; }).length,
     total: people.length,
     source: 'https://www.bti.secna.ru/sveden/managers/',
-    updated: '2026-12-15'
+    updated: '2026-12-16'
   };
 })();
