@@ -2,7 +2,7 @@
    Источник: официальный сайт института — «Руководство», «История»,
    «Педагогический состав» (bti.secna.ru). Публикуется из админки. */
 (function () {
-  'use strict';
+  "use strict";
   var D = window.BTI;
   if (!D) return;
   var people = [
@@ -5456,11 +5456,11 @@
 ];
   D.records = D.records.concat(people);
   D.peopleMeta = {
-    leadership: people.filter(function (p) { return p.group === 'leadership'; }).length,
-    directors: people.filter(function (p) { return p.group === 'director'; }).length,
-    teachers: people.filter(function (p) { return p.group === 'teacher'; }).length,
+    leadership: people.filter(function (p) { return p.group === "leadership"; }).length,
+    directors: people.filter(function (p) { return p.group === "director"; }).length,
+    teachers: people.filter(function (p) { return p.group === "teacher"; }).length,
     total: people.length,
-    source: 'https://www.bti.secna.ru/sveden/managers/',
-    updated: '2026-12-16'
+    source: "https://www.bti.secna.ru/sveden/managers/",
+    updated: "2026-12-16"
   };
 })();
