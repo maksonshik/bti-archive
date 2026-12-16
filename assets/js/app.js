@@ -31,6 +31,8 @@
   }
   function imgUrl(name, small) {
     if (!name) return '';
+    /* Фото из админки лежат по абсолютному адресу (R2 или /api/media). */
+    if (/^(https?:)?\/\//.test(name) || name.charAt(0) === '/') return name;
     if (!small) return 'assets/img/' + name;
     return 'assets/img/' + name.replace(/(\.\w+)$/, '-sm$1');
   }
@@ -1456,6 +1458,10 @@
     window.addEventListener('hashchange', route);
     route();
     document.documentElement.setAttribute('data-app-ready', '1');
+    /* Флаги для remote.js: приложение готово, данные можно обновлять без перезагрузки. */
+    window.BTI = window.BTI || {};
+    window.BTI.ready = true;
+    window.BTI_RELOAD = route;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
